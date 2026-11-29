@@ -47,8 +47,7 @@ CLEAIR transforms real-time air-quality data into actionable decisions across tw
 ```text
 cleair/
 ├── apps/
-│   ├── web/                 # Vanilla ES6 frontend, design tokens, SEO & PWA assets
-│   └── api/                 # Legacy B2C test suite
+│   └── web/                 # Vanilla ES6 frontend, design tokens, SEO & PWA assets
 ├── backend/
 │   ├── app/
 │   │   ├── api/routes/      # B2C & B2B FastAPI routers
@@ -100,7 +99,7 @@ docker run -p 8000:8000 --env-file .env cleair
 ## Testing & Verification
 
 ```bash
-# Backend, RBAC, production, and resilience tests (78 tests)
+# Backend, RBAC, production, bug-regression, and resilience tests (82 tests)
 $env:PYTHONPATH="backend"; python -m pytest backend/tests -q
 
 # Frontend API unit tests (4 tests)

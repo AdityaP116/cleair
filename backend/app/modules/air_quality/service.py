@@ -1,4 +1,4 @@
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional, Tuple, List
 from datetime import datetime, timezone, timedelta
 import json
 import logging
@@ -10,7 +10,7 @@ from app.core.redis_client import get_redis_client
 from app.modules.air_quality.calculator import calculate_cpcb_subindex, get_aqi_category
 from app.modules.air_quality.quality_checker import check_reading_quality
 
-_CITY_BASELINES = [
+_CITY_BASELINES: List[Dict[str, Any]] = [
     {"city": "Mumbai", "lat": 19.0760, "lon": 72.8777, "pm25": 58.5, "pm10": 105.0, "no2": 32.1, "so2": 10.2, "co": 0.9, "o3": 24.5},
     {"city": "Thane", "lat": 19.2183, "lon": 72.9781, "pm25": 62.0, "pm10": 112.0, "no2": 34.0, "so2": 11.0, "co": 1.0, "o3": 26.0},
     {"city": "Pune", "lat": 18.5204, "lon": 73.8567, "pm25": 48.0, "pm10": 88.0, "no2": 26.5, "so2": 8.5, "co": 0.7, "o3": 29.0},
