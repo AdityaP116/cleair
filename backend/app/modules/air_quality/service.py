@@ -30,8 +30,8 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _nearest_city(lat: float, lon: float) -> Tuple[Dict[str, Any], float]:
-    best = min(_CITY_BASELINES, key=lambda c: _haversine_km(lat, lon, c["lat"], c["lon"]))
-    dist = round(_haversine_km(lat, lon, best["lat"], best["lon"]), 1)
+    best = min(_CITY_BASELINES, key=lambda c: _haversine_km(lat, lon, float(c["lat"]), float(c["lon"])))
+    dist = round(_haversine_km(lat, lon, float(best["lat"]), float(best["lon"])), 1)
     return best, dist
 
 
@@ -74,7 +74,7 @@ class AirQualityService:
         self._cache[key] = (time.time(), data)
 
     def _fetch_open_meteo(self, lat: float, lon: float) -> Optional[Dict[str, Any]]:
-        params = {
+        params: Dict[str, str | float] = {
             "latitude": lat,
             "longitude": lon,
             "current": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone",
