@@ -20,8 +20,10 @@ from app.api.routes import (
     facilities,
     alerts,
     work_orders,
-    reports
+    reports,
+    contact,
 )
+from app.core.middleware import security_headers_middleware, rate_limit_middleware
 
 # Auto-create tables for local development database
 Base.metadata.create_all(bind=engine)
@@ -46,64 +48,11 @@ from collections import defaultdict
 import time
 _rate_limit_store = defaultdict(list)
 
-@app.middleware("http")
-async def security_headers_middleware(request: Request, call_next):
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "geolocation=(self), microphone=()"
-    if settings.ENV == "production":
-        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    return response
+app.middleware("http")(security_headers_middleware)
+app.middleware("http")(rate_limit_middleware)
 
-from collections import defaultdict
-import time
-import logging
-from app.core.redis_client import get_redis_client, check_redis_health
+from app.core.redis_client import check_redis_health
 from app.db.session import check_db_health
-
-_rl_logger = logging.getLogger("cleair.ratelimit")
-_rate_limit_store = defaultdict(list)
-
-def _extract_client_ip(request: Request) -> str:
-    direct_ip = request.client.host if request.client else "unknown"
-    if direct_ip in settings.TRUSTED_PROXIES:
-        xff = request.headers.get("x-forwarded-for")
-        if xff:
-            return xff.split(",")[0].strip()
-    return direct_ip
-
-@app.middleware("http")
-async def rate_limit_middleware(request: Request, call_next):
-    client_ip = _extract_client_ip(request)
-    limit = settings.RATE_LIMIT_MAX_REQUESTS
-    window_sec = settings.RATE_LIMIT_WINDOW_SEC
-    r = get_redis_client()
-    if r is not None:
-        try:
-            bucket = int(time.time() // window_sec)
-            key = f"rl:{client_ip}:{bucket}"
-            pipe = r.pipeline()
-            pipe.incr(key)
-            pipe.expire(key, window_sec + 1)
-            count, _ = pipe.execute()
-            if count > limit:
-                return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded. Try again later."})
-            return await call_next(request)
-        except Exception as exc:
-            _rl_logger.warning("Redis rate-limit error (%s); fail_open=%s", type(exc).__name__, settings.RATE_LIMIT_FAIL_OPEN)
-            if not settings.RATE_LIMIT_FAIL_OPEN:
-                return JSONResponse(status_code=503, content={"detail": "Rate limiter unavailable."})
-            return await call_next(request)
-
-    now = time.time()
-    window = _rate_limit_store[client_ip]
-    _rate_limit_store[client_ip] = [t for t in window if now - t < window_sec]
-    if len(_rate_limit_store[client_ip]) >= limit:
-        return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded. Try again later."})
-    _rate_limit_store[client_ip].append(now)
-    return await call_next(request)
 
 # Health & Readiness endpoints
 @app.get(f"{settings.API_V1_STR}/health")
@@ -139,6 +88,7 @@ app.include_router(facilities.router, prefix=f"{settings.API_V1_STR}/facilities"
 app.include_router(alerts.router, prefix=f"{settings.API_V1_STR}/alerts", tags=["Operational Alerts"])
 app.include_router(work_orders.router, prefix=f"{settings.API_V1_STR}", tags=["Work Orders & Interventions"])
 app.include_router(reports.router, prefix=f"{settings.API_V1_STR}", tags=["Institutional Reports & Compliance"])
+app.include_router(contact.router, prefix=f"{settings.API_V1_STR}", tags=["Contact"])
 
 # Serve CLEAIR 2.0 Web Frontend when bundled, or API status at root
 web_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "apps", "web"))

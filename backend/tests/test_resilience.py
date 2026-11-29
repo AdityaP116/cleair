@@ -23,7 +23,7 @@ def test_readiness_db_unavailable():
 def test_redis_rate_limit_fail_open_and_closed():
     mock_redis = MagicMock()
     mock_redis.pipeline.side_effect = ConnectionError("Redis down")
-    with patch("app.main.get_redis_client", return_value=mock_redis):
+    with patch("app.core.middleware.get_redis_client", return_value=mock_redis):
         with patch.object(settings, "RATE_LIMIT_FAIL_OPEN", True):
             res = client.get("/v1/health")
             assert res.status_code == 200

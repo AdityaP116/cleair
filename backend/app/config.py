@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List, Optional, Any
 
 class Settings(BaseSettings):
@@ -48,8 +48,6 @@ class Settings(BaseSettings):
     CONTACT_RECIPIENT_EMAIL: Optional[str] = None
     SITE_BASE_URL: str = "http://127.0.0.1:8000"
 
-    class Config:
-        env_file = ".env"
-        extra = "allow"
+    model_config = SettingsConfigDict(env_file=".env", extra="allow")
 
 settings = Settings()
