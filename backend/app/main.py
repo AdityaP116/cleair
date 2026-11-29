@@ -140,14 +140,31 @@ app.include_router(alerts.router, prefix=f"{settings.API_V1_STR}/alerts", tags=[
 app.include_router(work_orders.router, prefix=f"{settings.API_V1_STR}", tags=["Work Orders & Interventions"])
 app.include_router(reports.router, prefix=f"{settings.API_V1_STR}", tags=["Institutional Reports & Compliance"])
 
-# Serve CLEAIR 2.0 Web Frontend
+# Serve CLEAIR 2.0 Web Frontend when bundled, or API status at root
 web_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "apps", "web"))
 if os.path.exists(web_dir):
     app.mount("/static", StaticFiles(directory=web_dir), name="static")
 
-    @app.get("/")
-    def serve_frontend_index():
-        return FileResponse(os.path.join(web_dir, "index.html"))
+@app.get("/")
+def serve_root():
+    index_file = os.path.join(web_dir, "index.html")
+    if os.path.exists(index_file):
+        return FileResponse(index_file)
+    return {
+        "service": "CLEAIR API",
+        "status": "online",
+        "version": settings.VERSION,
+        "docs": "/docs",
+        "health": f"{settings.API_V1_STR}/health",
+        "ready": f"{settings.API_V1_STR}/ready",
+    }
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    fav = os.path.join(web_dir, "favicon.svg")
+    if os.path.exists(fav):
+        return FileResponse(fav, media_type="image/svg+xml")
+    return Response(status_code=204)
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots_txt():
