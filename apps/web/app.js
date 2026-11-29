@@ -95,7 +95,9 @@ async function loadDashboard() {
   try {
     const prof = await api.getProfile();
     city = prof.city || "Mumbai";
-  } catch (_) {}
+  } catch (err) {
+    console.warn("[CLEAIR] Failed to load profile; using default coordinates.", err?.message || err);
+  }
   const [lat, lon] = CITY_COORDS[city] || CITY_COORDS["Mumbai"];
   document.getElementById("topbarLocation").textContent = city;
 
@@ -217,7 +219,9 @@ export function trackEvent(eventName, detail = {}) {
     const events = JSON.parse(localStorage.getItem("cleair_events") || "[]");
     events.push({ event: eventName, detail, ts: new Date().toISOString() });
     localStorage.setItem("cleair_events", JSON.stringify(events.slice(-50)));
-  } catch (_) {}
+  } catch (err) {
+    console.warn("[CLEAIR] Failed to load profile; using default coordinates.", err?.message || err);
+  }
 }
 
 function initCookieConsent() {
