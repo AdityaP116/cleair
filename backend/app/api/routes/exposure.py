@@ -38,7 +38,7 @@ def log_action(req: LogActionRequest, user_id: str = Depends(get_current_user_id
         "exposure_delta_ugm3h": 148.8,
         "co2_saved_kg": 2.1
     }
-    repo.add_action_log(user_id, entry)
+    repo.add_impact_log(user_id, entry)
     score = interventions_calc.calc_clean_air_score(
         exposure_reduction_pct=72.0,
         action_consistency_pct=85.0,
@@ -53,7 +53,7 @@ def log_action(req: LogActionRequest, user_id: str = Depends(get_current_user_id
 
 @router.get("/dashboard")
 def get_dashboard(range: str = "7d", user_id: str = Depends(get_current_user_id)):
-    logs = repo.get_action_logs(user_id)
+    logs = repo.get_impact_logs(user_id)
     cig = exposure_calc.calculate_cigarette_equiv(pm25_24h_avg=198.4, exposure_hours=8.0)
     return {
         "clean_air_score": 78,

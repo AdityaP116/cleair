@@ -136,7 +136,7 @@ def simulate_telemetry_server_side(
             zone_id=sensor.zone_id,
             site_id=site_id,
             measurement_type=m.type,
-            value=m.value,
+            measurement_value=m.value,
             sensor_timestamp=payload.timestamp,
             idempotency_key=f"{payload.idempotency_key}_{m.type}",
             provenance="SIMULATED",

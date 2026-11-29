@@ -23,6 +23,10 @@ def validate_and_classify_measurement(measurement_type: str, value: float) -> Tu
     cfg = BOUNDARIES[mtype]
     unit = cfg["unit"]
 
+    unit = str(cfg["unit"])
+    min_val = float(cfg["min"])
+    max_val = float(cfg["max"])
+
     if value is None:
         return "INVALID", unit
 
@@ -31,7 +35,7 @@ def validate_and_classify_measurement(measurement_type: str, value: float) -> Tu
         return "INVALID", unit
 
     # Exceeding sensor physical upper limit
-    if value < cfg["min"] or value > cfg["max"]:
+    if value < min_val or value > max_val:
         return "OUT_OF_RANGE", unit
 
     # Indoor CO2 between 0 and 350 ppm is physically possible for outdoor air,

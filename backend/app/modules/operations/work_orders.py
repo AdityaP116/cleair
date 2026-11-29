@@ -131,7 +131,6 @@ class WorkOrderService:
                 if alert and alert.status in [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.INVESTIGATING]:
                     alert.status = AlertStatus.RESOLVED
                     alert.resolved_at = now
-                    alert.resolved_by = actor_name
                     alert.resolution_notes = f"Resolved via Work Order {wo.id}: {completion_notes or 'Corrective intervention completed'}"
 
         wo.status = new_status
