@@ -4,6 +4,9 @@ CLEAIR is an AI-powered environmental intelligence platform that helps individua
 
 **Core Workflow:** `DISCOVER → UNDERSTAND → DECIDE → ACT → MEASURE`
 
+- **Live Frontend:** https://cle-air.netlify.app
+- **Live Backend API:** https://cleair.onrender.com (Docs: `/docs`, Health: `/v1/health`, Readiness: `/v1/ready`)
+
 ---
 
 ## Platform Dimensions
@@ -27,10 +30,10 @@ CLEAIR is an AI-powered environmental intelligence platform that helps individua
 
 ## Tech Stack
 
-- **Backend**: Python, FastAPI, SQLAlchemy 2.x, Pydantic Settings, SQLite / PostgreSQL
+- **Backend**: Python 3.11, FastAPI, SQLAlchemy 2.x, Pydantic Settings, SQLite (dev) / PostgreSQL (prod), Redis
 - **Frontend**: Vanilla ES6 JavaScript, Tailwind CSS (CDN), custom CSS design tokens (`apps/web/`)
-- **Integrations**: Open-Meteo Air Quality & Weather APIs (with 15-minute cache), optional Google Gemini API
-- **Deployment**: Docker, Uvicorn
+- **Integrations**: Open-Meteo Air Quality & Weather APIs (15-minute cache), optional Google Gemini API
+- **Deployment**: Netlify (`netlify.toml`), Render (`Dockerfile`), Uvicorn
 
 ---
 
@@ -63,21 +66,24 @@ docker run -p 8000:8000 --env-file .env cleair
 
 ---
 
-## Running Tests
+## Testing
 
 ```bash
-# Backend & institutional suite (71 tests)
+# Backend, RBAC, & resilience suite (75 tests)
 set PYTHONPATH=backend
 python -m pytest backend/tests -q
 
 # Legacy B2C suite (11 tests)
 set PYTHONPATH=apps/api
 python -m pytest apps/api/app/tests -q
+
+# Load testing with Locust
+locust -f backend/tests/locustfile.py --host=http://127.0.0.1:8000
 ```
 
 ---
 
 ## Security & Production Features
 - **Security Headers**: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` (production).
-- **Rate Limiting**: Sliding-window IP rate limiting (120 req/min).
+- **Distributed Rate Limiting & Caching**: Redis-backed atomic rate limiting (with `RATE_LIMIT_FAIL_OPEN` policy) and 15-minute air-quality caching.
 - **Privacy & Compliance**: Cookie consent banner with granular preferences, user profile/session deletion, `robots.txt`, `sitemap.xml`, and custom `404.html`.
