@@ -1,9 +1,12 @@
 from typing import Dict, Any, Optional, Tuple
 from datetime import datetime, timezone, timedelta
+import json
+import logging
 import math
 import time
 import httpx
 
+from app.core.redis_client import get_redis_client
 from app.modules.air_quality.calculator import calculate_cpcb_subindex, get_aqi_category
 from app.modules.air_quality.quality_checker import check_reading_quality
 
@@ -31,10 +34,6 @@ def _nearest_city(lat: float, lon: float) -> Tuple[Dict[str, Any], float]:
     dist = round(_haversine_km(lat, lon, best["lat"], best["lon"]), 1)
     return best, dist
 
-
-import json
-import logging
-from app.core.redis_client import get_redis_client
 
 _aq_logger = logging.getLogger("cleair.air_quality")
 

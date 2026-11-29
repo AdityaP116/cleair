@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, Tuple
 from pathlib import Path
 import yaml
 import re
@@ -65,8 +65,8 @@ class SafetyRuleEngine:
         all_keywords = []
         if lang in keywords_dict:
             all_keywords.extend(keywords_dict[lang])
-        for l, kws in keywords_dict.items():
-            if l != lang:
+        for lang_key, kws in keywords_dict.items():
+            if lang_key != lang:
                 all_keywords.extend(kws)
 
         for kw in all_keywords:

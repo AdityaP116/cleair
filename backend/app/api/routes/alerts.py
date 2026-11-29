@@ -1,14 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import List, Optional
-from datetime import datetime, timezone
+from typing import List
 
 from app.db.session import get_db
 from app.core.rbac import require_institutional_role, verify_site_ownership, InstitutionalContext
 from app.models.institutional import RoleEnum
-from app.models.alerts import AlertRule, AlertSeverity
+from app.models.alerts import AlertRule
 from app.modules.alerts.engine import AlertEngineService
-from app.repositories.facilities import FacilityRepository
 from app.schemas.alerts import (
     AlertRuleCreate,
     AlertRuleResponse,
@@ -48,7 +46,7 @@ def create_alert_rule(
 
 @router.get("/rules", response_model=List[AlertRuleResponse])
 def list_alert_rules(db: Session = Depends(get_db)):
-    rules = db.query(AlertRule).filter(AlertRule.is_active == True).all()
+    rules = db.query(AlertRule).filter(AlertRule.is_active.is_(True)).all()
     return rules
 
 @router.get("/site/{site_id}", response_model=List[AlertResponse])

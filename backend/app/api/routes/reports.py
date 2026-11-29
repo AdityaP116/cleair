@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
-from typing import Optional
 
 from app.db.session import get_db
 from app.core.rbac import require_institutional_role, verify_site_ownership, InstitutionalContext

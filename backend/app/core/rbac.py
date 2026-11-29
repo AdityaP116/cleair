@@ -34,7 +34,7 @@ def require_institutional_role(allowed_roles: List[RoleEnum]):
             db.query(InstitutionalUser)
             .filter(
                 InstitutionalUser.id == x_institutional_user_id,
-                InstitutionalUser.is_active == True,
+                InstitutionalUser.is_active.is_(True),
             )
             .first()
         )
@@ -48,7 +48,7 @@ def require_institutional_role(allowed_roles: List[RoleEnum]):
             db.query(InstitutionalMembership)
             .filter(
                 InstitutionalMembership.user_id == user.id,
-                InstitutionalMembership.is_active == True,
+                InstitutionalMembership.is_active.is_(True),
             )
             .first()
         )
@@ -74,7 +74,7 @@ def require_institutional_role(allowed_roles: List[RoleEnum]):
 
 
 def verify_site_ownership(db: Session, site_id: str, organization_id: str) -> Site:
-    site = db.query(Site).filter(Site.id == site_id, Site.is_deleted == False).first()
+    site = db.query(Site).filter(Site.id == site_id, Site.is_deleted.is_(False)).first()
     if not site:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Site not found")
     if site.organization_id != organization_id:

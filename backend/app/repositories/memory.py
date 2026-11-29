@@ -61,7 +61,7 @@ class PersistentB2CRepository:
         try:
             rec = db.query(B2CUserSession).filter(
                 B2CUserSession.token_hash == _hash_token(token),
-                B2CUserSession.is_revoked == False,
+                B2CUserSession.is_revoked.is_(False),
             ).first()
             if not rec:
                 return None

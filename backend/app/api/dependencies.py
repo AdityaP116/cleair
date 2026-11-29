@@ -1,7 +1,6 @@
 from fastapi import Header, HTTPException
 from typing import Optional
 from app.repositories.memory import repo
-import uuid
 
 async def get_current_user_id(x_session_token: Optional[str] = Header(None)) -> str:
     if not x_session_token:

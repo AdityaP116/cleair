@@ -1,12 +1,10 @@
-from typing import Optional, Dict, Any, List
-from datetime import datetime, timezone, timedelta
+from typing import Optional, Dict, Any
+from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-import math
 
-from app.models.work_orders import WorkOrder, InterventionRecord, WorkOrderStatus
+from app.models.work_orders import WorkOrder
 from app.models.telemetry import SensorReading
-from app.modules.ingestion.open_meteo import mumbai_outdoor_adapter
 
 class VerificationAnalyticsService:
     def __init__(self, db: Session):

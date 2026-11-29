@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
 from typing import Optional
 from app.modules.air_quality.service import air_service
 

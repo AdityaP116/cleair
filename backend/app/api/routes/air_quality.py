@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, Query
-from typing import Optional
 from app.modules.air_quality.service import air_service
 from app.modules.safety.rules import safety_engine
 from app.api.dependencies import get_current_user_id

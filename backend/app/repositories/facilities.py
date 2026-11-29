@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any, Tuple
 import json
 
-from app.models.institutional import Organization, Site, Building, Floor, Zone, InstitutionalUser, InstitutionalMembership, RoleEnum
+from app.models.institutional import Organization, Site, Building, Floor, Zone
 from app.models.telemetry import Sensor, SensorCredential, SensorReading
 from app.core.security import generate_sensor_key, verify_sensor_key
 from app.modules.ingestion.normalizer import validate_and_classify_measurement
@@ -29,7 +29,7 @@ class FacilityRepository:
         return site
 
     def get_site(self, site_id: str) -> Optional[Site]:
-        stmt = select(Site).where(Site.id == site_id, Site.is_deleted == False)
+        stmt = select(Site).where(Site.id == site_id, Site.is_deleted.is_(False))
         return self.session.execute(stmt).scalar_one_or_none()
 
     def create_hierarchy_node(self, site_id: str, building_name: str, floor_num: int, zone_name: str, zone_type: str = "classroom") -> Tuple[Building, Floor, Zone]:
@@ -65,14 +65,14 @@ class FacilityRepository:
         return sensor, plaintext_key
 
     def get_sensor(self, sensor_id: str) -> Optional[Sensor]:
-        stmt = select(Sensor).where(Sensor.id == sensor_id, Sensor.is_deleted == False)
+        stmt = select(Sensor).where(Sensor.id == sensor_id, Sensor.is_deleted.is_(False))
         return self.session.execute(stmt).scalar_one_or_none()
 
     def authenticate_sensor(self, sensor_id: str, provided_key: str) -> bool:
         stmt = select(SensorCredential).where(
             SensorCredential.sensor_id == sensor_id,
-            SensorCredential.is_active == True,
-            SensorCredential.is_revoked == False
+            SensorCredential.is_active.is_(True),
+            SensorCredential.is_revoked.is_(False)
         )
         cred = self.session.execute(stmt).scalar_one_or_none()
         if not cred:
@@ -82,7 +82,7 @@ class FacilityRepository:
     def revoke_sensor_credential(self, sensor_id: str) -> bool:
         stmt = update(SensorCredential).where(
             SensorCredential.sensor_id == sensor_id,
-            SensorCredential.is_active == True
+            SensorCredential.is_active.is_(True)
         ).values(
             is_active=False,
             is_revoked=True,
@@ -161,14 +161,14 @@ class FacilityRepository:
         """
         stmt = select(Zone).join(Floor).join(Building).where(
             Building.site_id == site_id,
-            Zone.is_deleted == False
+            Zone.is_deleted.is_(False)
         )
         zones = self.session.execute(stmt).scalars().all()
         results = []
 
         for z in zones:
             # Find active sensor in this zone
-            sensor_stmt = select(Sensor).where(Sensor.zone_id == z.id, Sensor.is_deleted == False)
+            sensor_stmt = select(Sensor).where(Sensor.zone_id == z.id, Sensor.is_deleted.is_(False))
             sensor = self.session.execute(sensor_stmt).scalar_one_or_none()
             freshness = self.calculate_sensor_freshness(sensor.last_seen_at, sensor.expected_interval_sec) if sensor else "NO_SENSOR"
 

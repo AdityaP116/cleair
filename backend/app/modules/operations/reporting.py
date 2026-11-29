@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -6,7 +6,7 @@ import csv
 import io
 
 from app.models.institutional import Site, Zone, Building, Floor
-from app.models.telemetry import Sensor, SensorReading
+from app.models.telemetry import SensorReading
 from app.models.alerts import Alert, AlertStatus, AlertSeverity
 from app.models.work_orders import WorkOrder, InterventionRecord, WorkOrderStatus
 
@@ -28,7 +28,7 @@ class InstitutionalReportingService:
         # 1. Physical zone & sensor monitoring coverage
         zones = self.db.query(Zone).join(Floor, Zone.floor_id == Floor.id).join(Building, Floor.building_id == Building.id).filter(
             Building.site_id == site_id,
-            Zone.is_deleted == False
+            Zone.is_deleted.is_(False)
         ).all()
         total_zones = len(zones)
         zones_with_sensors = sum(1 for z in zones if len(z.sensors) > 0)

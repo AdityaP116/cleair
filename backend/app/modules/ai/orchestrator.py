@@ -1,10 +1,9 @@
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional
 import json
 from app.modules.safety.rules import safety_engine
 from app.modules.safety.validator import output_validator
 from app.modules.impact.interventions import interventions_calc
 from app.modules.impact.purifier import purifier_model
-from app.modules.knowledge.retrieval import knowledge_retrieval
 from app.modules.ai.guard import classify_input
 from app.modules.ai.llm_provider import LLMProvider, get_llm_provider
 

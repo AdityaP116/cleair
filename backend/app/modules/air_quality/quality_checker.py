@@ -1,4 +1,4 @@
-from typing import Dict, Any, Tuple
+from typing import Tuple
 from datetime import datetime
 
 def check_reading_quality(observed_at_iso: str, distance_km: float) -> Tuple[bool, str]:

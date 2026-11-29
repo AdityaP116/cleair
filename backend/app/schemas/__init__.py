@@ -1,6 +1,5 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Optional, List, Dict, Any, Literal
-from datetime import datetime
 
 AdviceLevel = Literal["NORMAL", "CAUTION", "HIGH", "SEVERE", "EMERGENCY"]
 ConfidenceLevel = Literal["Low", "Medium", "High"]

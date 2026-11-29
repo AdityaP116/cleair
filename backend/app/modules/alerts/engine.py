@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import select, update, desc
+from sqlalchemy import select, desc
 from datetime import datetime, timezone
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
-from app.models.alerts import AlertRule, Alert, AlertEvent, AlertSeverity, AlertStatus
-from app.models.telemetry import SensorReading, Sensor
+from app.models.alerts import AlertRule, Alert, AlertEvent, AlertStatus
+from app.models.telemetry import SensorReading
 from app.models.institutional import Zone
 
 class AlertEngineService:
@@ -18,7 +18,7 @@ class AlertEngineService:
         do not flood with duplicate alerts.
         """
         stmt = select(AlertRule).where(
-            AlertRule.is_active == True,
+            AlertRule.is_active.is_(True),
             AlertRule.measurement_type == reading.measurement_type
         )
         rules = self.session.execute(stmt).scalars().all()

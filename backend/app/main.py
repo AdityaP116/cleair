@@ -6,8 +6,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, PlainTextResponse, Response, HTMLResponse, JSONResponse
 
 from app.config import settings
+from app.core.redis_client import check_redis_health
 from app.db.base import Base
-from app.db.session import engine
+from app.db.session import engine, check_db_health
 from app.api.routes import (
     auth,
     air_quality,
@@ -43,16 +44,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Sliding-window rate-limiting middleware (120 req/min per client IP)
-from collections import defaultdict
-import time
-_rate_limit_store = defaultdict(list)
-
 app.middleware("http")(security_headers_middleware)
 app.middleware("http")(rate_limit_middleware)
-
-from app.core.redis_client import check_redis_health
-from app.db.session import check_db_health
 
 # Health & Readiness endpoints
 @app.get(f"{settings.API_V1_STR}/health")
@@ -124,35 +117,6 @@ def robots_txt():
 def sitemap_xml():
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>http://127.0.0.1:8000/</loc></url></urlset>'
     return Response(content=xml, media_type="application/xml")
-
-from pydantic import BaseModel, EmailStr
-
-class ContactRequest(BaseModel):
-    name: str
-    email: EmailStr
-    subject: str = "CLEAIR Contact Inquiry"
-    message: str
-
-@app.post(f"{settings.API_V1_STR}/contact")
-def submit_contact_form(payload: ContactRequest):
-    if settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASS and settings.CONTACT_RECIPIENT_EMAIL:
-        import smtplib
-        from email.message import EmailMessage
-        msg = EmailMessage()
-        msg["Subject"] = f"[CLEAIR Contact] {payload.subject}"
-        msg["From"] = settings.SMTP_USER
-        msg["To"] = settings.CONTACT_RECIPIENT_EMAIL
-        msg["Reply-To"] = payload.email
-        msg.set_content(f"From: {payload.name} <{payload.email}>\n\n{payload.message}")
-        try:
-            with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
-                server.starttls()
-                server.login(settings.SMTP_USER, settings.SMTP_PASS)
-                server.send_message(msg)
-            return {"status": "sent", "message": "Your message has been delivered."}
-        except Exception:
-            return {"status": "queued", "message": "Thank you! Your inquiry was received."}
-    return {"status": "received", "message": "Thank you! Your inquiry has been recorded."}
 
 @app.exception_handler(404)
 async def custom_404_handler(request: Request, exc):

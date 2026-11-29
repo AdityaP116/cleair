@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import Optional, List, Dict, Any
-from datetime import datetime
 
 from app.db.session import get_db
 from app.repositories.facilities import FacilityRepository

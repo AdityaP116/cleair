@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends
-from typing import Dict, Any
 from app.api.dependencies import get_current_user_id
 from app.repositories.memory import repo
 from app.schemas import ProfileUpdate

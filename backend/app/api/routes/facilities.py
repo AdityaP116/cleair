@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List, Dict, Any
+from typing import List
 
 from app.db.session import get_db
 from app.repositories.facilities import FacilityRepository
@@ -14,7 +14,7 @@ router = APIRouter()
 def get_default_site(db: Session = Depends(get_db)):
     repo = FacilityRepository(db)
     org = repo.get_or_create_pilot_organization()
-    site = db.query(Site).filter(Site.organization_id == org.id, Site.is_deleted == False).first()
+    site = db.query(Site).filter(Site.organization_id == org.id, Site.is_deleted.is_(False)).first()
     if not site:
         site = repo.create_site(org.id)
         db.commit()

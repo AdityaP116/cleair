@@ -1,4 +1,3 @@
-from typing import Dict, Any, List
 
 def calculate_cpcb_subindex(pm25: float) -> int:
     """
