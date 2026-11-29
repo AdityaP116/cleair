@@ -1,5 +1,11 @@
 # Python
+# Cache & virtual environments
 __pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
 *.py[cod]
 *$py.class
 *.so
