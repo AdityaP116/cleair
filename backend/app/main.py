@@ -49,7 +49,8 @@ app.middleware("http")(rate_limit_middleware)
 
 # Health & Readiness endpoints
 @app.get(f"{settings.API_V1_STR}/health")
-def health_check():
+def health_check() -> dict:
+    """Return service liveness metadata."""
     return {
         "status": "healthy",
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -59,12 +60,13 @@ def health_check():
     }
 
 @app.get(f"{settings.API_V1_STR}/ready")
-def readiness_check():
+def readiness_check() -> Response:
+    """Verify database and optional Redis connectivity."""
     db_ok = check_db_health()
     redis_ok = check_redis_health() if settings.REDIS_URL else None
     if not db_ok:
         return JSONResponse(status_code=503, content={"status": "not_ready", "database": False, "redis": redis_ok})
-    return {"status": "ready", "database": True, "redis": redis_ok}
+    return JSONResponse(status_code=200, content={"status": "ready", "database": True, "redis": redis_ok})
 
 # Register B2C and Core routes
 app.include_router(auth.router, prefix=f"{settings.API_V1_STR}", tags=["Auth & Sessions"])
@@ -110,11 +112,13 @@ def favicon():
     return Response(status_code=204)
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
-def robots_txt():
+def robots_txt() -> str:
+    """Serve robots.txt for search engine crawlers."""
     return "User-agent: *\nAllow: /\nSitemap: http://127.0.0.1:8000/sitemap.xml\n"
 
 @app.get("/sitemap.xml")
-def sitemap_xml():
+def sitemap_xml() -> Response:
+    """Serve XML sitemap."""
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>http://127.0.0.1:8000/</loc></url></urlset>'
     return Response(content=xml, media_type="application/xml")
 
