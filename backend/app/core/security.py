@@ -3,7 +3,7 @@ import hashlib
 import hmac
 from typing import Tuple
 
-def generate_sensor_key() -> Tuple[str, str, str]:
+def generate_sensor_key() -> Tuple[str, str, str, str]:
     """
     Generates a high-entropy 256-bit cryptographically secure token.
     Returns:

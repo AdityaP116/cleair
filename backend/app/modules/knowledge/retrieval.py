@@ -15,7 +15,7 @@ class KnowledgeRetrieval:
                 data = json.load(f)
                 self.documents = data.get("documents", [])
 
-    def search(self, query: str, audience: str = "general", topic: str = None, top_k: int = 3) -> List[Dict[str, Any]]:
+    def search(self, query: str, audience: str = "general", topic: Optional[str] = None, top_k: int = 3) -> List[Dict[str, Any]]:
         tokens = set(re.findall(r"\w+", query.lower()))
         scored = []
         for doc in self.documents:
