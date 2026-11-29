@@ -87,7 +87,8 @@ class AirQualityService:
                     res = client.get(self.OPEN_METEO_URL, params=params)
                     if res.status_code == 200:
                         return res.json().get("current", {})
-            except Exception:
+            except Exception as exc:
+                _aq_logger.warning("Open-Meteo fetch attempt %d failed: %s", attempt + 1, type(exc).__name__)
                 if attempt == 0:
                     time.sleep(0.2)
         return None
