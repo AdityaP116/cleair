@@ -3,10 +3,12 @@ from pathlib import Path
 import yaml
 import re
 
-IMPACT_CONFIG_PATH = Path(__file__).resolve().parents[4] / "apps" / "api" / "app" / "config" / "impact.yaml"
+IMPACT_CONFIG_PATH = Path(__file__).resolve().parent / "impact.yaml"
 
 class OutputValidator:
     def __init__(self, config_path: Path = IMPACT_CONFIG_PATH):
+        if not config_path.exists():
+            config_path = Path(__file__).resolve().parents[4] / "apps" / "api" / "app" / "config" / "impact.yaml"
         if not config_path.exists():
             config_path = Path("apps/api/app/config/impact.yaml")
         with open(config_path, "r", encoding="utf-8") as f:
