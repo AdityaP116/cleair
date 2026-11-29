@@ -1,6 +1,6 @@
 // CLEAIR 2.0 Centralized API Service
 const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
-const API_BASE = window.CLEAIR_API_BASE || (isLocalHost ? "http://127.0.0.1:8000/v1" : "/v1");
+const API_BASE = window.CLEAIR_API_BASE || (isLocalHost ? "http://127.0.0.1:8000/v1" : "https://cleair.onrender.com/v1");
 
 export const api = {
   async ensureSession(force = false) {
