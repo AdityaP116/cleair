@@ -103,8 +103,8 @@ docker run -p 8000:8000 --env-file .env cleair
 # Backend, RBAC, production, and resilience tests (78 tests)
 $env:PYTHONPATH="backend"; python -m pytest backend/tests -q
 
-# Legacy B2C suite (11 tests)
-$env:PYTHONPATH="apps/api"; python -m pytest apps/api/app/tests -q
+# Frontend API unit tests (4 tests)
+node --test apps/web/api.test.mjs
 
 # Load testing with Locust
 locust -f backend/tests/locustfile.py --host=http://127.0.0.1:8000
