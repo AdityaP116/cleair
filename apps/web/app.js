@@ -52,7 +52,10 @@ function route() {
     shell?.classList.remove("hidden");
     document.querySelectorAll(".dash-view").forEach((v) => v.classList.add("hidden"));
     document.querySelectorAll(".nav-link").forEach((a) => {
-      a.classList.toggle("active", a.getAttribute("data-route") === hash);
+      const isActive = a.getAttribute("data-route") === hash;
+      a.classList.toggle("active", isActive);
+      if (isActive) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
     const map = {
       "/dashboard": "view-dashboard",
