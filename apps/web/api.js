@@ -2,6 +2,20 @@
 const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
 const API_BASE = window.CLEAIR_API_BASE || (isLocalHost ? "http://127.0.0.1:8000/v1" : "https://cleair.onrender.com/v1");
 
+export async function _fetchJsonWithFallback(url, fallbackFn, fetchImpl = fetch) {
+  try {
+    const res = await fetchImpl(url);
+    const ct = res.headers.get("content-type") || "";
+    if (res.ok && ct.includes("application/json")) {
+      return await res.json();
+    }
+    console.warn(`[CLEAIR API] Non-JSON or error response (${res.status}) from ${url}; using fallback.`);
+  } catch (err) {
+    console.warn(`[CLEAIR API] Network error fetching ${url}; using fallback.`, err?.message || err);
+  }
+  return fallbackFn();
+}
+
 export const api = {
   async ensureSession(force = false) {
     let token = !force ? sessionStorage.getItem("cleair_session_token") : null;
@@ -70,50 +84,44 @@ export const api = {
   },
 
   async getAirCurrent(lat = 19.0760, lon = 72.8777) {
-    try {
-      const res = await fetch(`${API_BASE}/air/current?lat=${lat}&lon=${lon}`);
-      if (res.ok) return res.json();
-    } catch (_) {}
-    // Direct Open-Meteo fallback when backend is not attached (e.g. static Netlify host)
-    const om = await fetch(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,pm10,nitrogen_dioxide,ozone,european_aqi`
-    );
-    if (!om.ok) throw new Error("Air quality service unavailable");
-    const d = await om.json();
-    const cur = d.current || {};
-    const aqi = Math.round((cur.pm2_5 || 35) * 2.1);
-    return {
-      aqi,
-      category: aqi <= 50 ? "Good" : aqi <= 100 ? "Satisfactory" : aqi <= 200 ? "Moderate" : "Poor",
-      source: "Open-Meteo Live",
-      pollutants: {
-        pm2_5: cur.pm2_5 ?? 0,
-        pm10: cur.pm10 ?? 0,
-        no2: cur.nitrogen_dioxide ?? 0,
-        o3: cur.ozone ?? 0,
-      },
-    };
+    return _fetchJsonWithFallback(`${API_BASE}/air/current?lat=${lat}&lon=${lon}`, async () => {
+      const om = await fetch(
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,pm10,nitrogen_dioxide,ozone,european_aqi`
+      );
+      if (!om.ok) throw new Error("Air quality service unavailable");
+      const d = await om.json();
+      const cur = d.current || {};
+      const aqi = Math.round((cur.pm2_5 || 35) * 2.1);
+      return {
+        aqi,
+        category: aqi <= 50 ? "Good" : aqi <= 100 ? "Satisfactory" : aqi <= 200 ? "Moderate" : "Poor",
+        source: "Open-Meteo Live",
+        pollutants: {
+          pm2_5: cur.pm2_5 ?? 0,
+          pm10: cur.pm10 ?? 0,
+          no2: cur.nitrogen_dioxide ?? 0,
+          o3: cur.ozone ?? 0,
+        },
+      };
+    });
   },
 
   async getAirForecast(lat = 19.0760, lon = 72.8777) {
-    try {
-      const res = await fetch(`${API_BASE}/air/forecast?lat=${lat}&lon=${lon}`);
-      const ct = res.headers.get("content-type") || "";
-      if (res.ok && ct.includes("application/json")) return res.json();
-    } catch (_) {}
-    const om = await fetch(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5&forecast_days=1`
-    );
-    if (!om.ok) throw new Error("Forecast unavailable");
-    const d = await om.json();
-    const times = d.hourly?.time || [];
-    const pm = d.hourly?.pm2_5 || [];
-    return {
-      points: times.slice(0, 6).map((t, idx) => {
-        const aqi = Math.round((pm[idx] || 35) * 2.1);
-        return { valid_at: t.slice(11, 16), aqi, aqi_category: aqi <= 50 ? "Good" : aqi <= 100 ? "Satisfactory" : "Moderate" };
-      }),
-    };
+    return _fetchJsonWithFallback(`${API_BASE}/air/forecast?lat=${lat}&lon=${lon}`, async () => {
+      const om = await fetch(
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5&forecast_days=1`
+      );
+      if (!om.ok) throw new Error("Forecast unavailable");
+      const d = await om.json();
+      const times = d.hourly?.time || [];
+      const pm = d.hourly?.pm2_5 || [];
+      return {
+        points: times.slice(0, 6).map((t, idx) => {
+          const aqi = Math.round((pm[idx] || 35) * 2.1);
+          return { valid_at: t.slice(11, 16), aqi, aqi_category: aqi <= 50 ? "Good" : aqi <= 100 ? "Satisfactory" : "Moderate" };
+        }),
+      };
+    });
   },
 
   getProfile() { return this.request("/profile"); },
