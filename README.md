@@ -100,7 +100,7 @@ docker run -p 8000:8000 --env-file .env cleair
 ## Testing & Verification
 
 ```bash
-# Backend, RBAC, and resilience tests (75 tests)
+# Backend, RBAC, production, and resilience tests (78 tests)
 $env:PYTHONPATH="backend"; python -m pytest backend/tests -q
 
 # Legacy B2C suite (11 tests)
